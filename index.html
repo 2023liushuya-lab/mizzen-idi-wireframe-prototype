@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mizzen 研究陪访 · 线框极简版（方向 2 + 指引 Checklist）</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-hover: #f6f6f6;
+      --bg-active: #fff;
+      --line: #e6e6e6;
+      --line-strong: #c8c8c8;
+      --ink-1: #14171f;
+      --ink-2: #525866;
+      --ink-3: #696b6c;
+      --accent: #395e98;
+      --danger: #d92d20;
+      --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      font-family: var(--font);
+      color: var(--ink-1);
+      background: var(--bg);
+      font-size: 14px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+    svg { display: block; flex-shrink: 0; }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      background: var(--bg);
+    }
+
+    /* Top Header: Pure white + single 1px hairline bottom border */
+    .topbar {
+      height: 52px;
+      border-bottom: 1px solid var(--line);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+      background: var(--bg);
+      z-index: 20;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 650;
+      font-size: 16px;
+      letter-spacing: -0.3px;
+    }
+    .v-rule {
+      width: 1px;
+      height: 16px;
+      background: var(--line);
+    }
+    .meeting-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-1);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .meeting-title:hover { background: var(--bg-hover); }
+
+    .top-right {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .timer {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+      padding: 0 4px;
+    }
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ink-2);
+    }
+    .wire-btn {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink-2);
+      font-size: 14px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .wire-btn:hover {
+      border-color: var(--line-strong);
+      color: var(--ink-1);
+      background: var(--bg-hover);
+    }
+    .wire-btn[aria-expanded="true"] {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .wire-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    /* Main Split: Pure white canvas, single 1px vertical divider, NO outer grey frame */
+    .body-split {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Left Slim Wireframe Outline */
+    .outline {
+      width: 280px;
+      flex-shrink: 0;
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+    .outline-head {
+      padding: 24px 20px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-3);
+      border-bottom: 1px solid var(--line);
+    }
+    .outline-head strong {
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .outline-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 10px 20px;
+    }
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 21px 10px 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-3);
+      letter-spacing: 0.01em;
+    }
+    .sec-head:first-child { padding-top: 4px; }
+    .sec-time {
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+    .sec-time .over { color: var(--danger); }
+
+    .q-nav {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--ink-2);
+      position: relative;
+      transition: background 0.12s, color 0.12s;
+    }
+    .q-nav:hover { background: var(--bg-hover); color: var(--ink-1); }
+    .q-nav.selected {
+      background: var(--bg-active);
+      color: var(--ink-1);
+      font-weight: 600;
+    }
+    .q-nav.selected::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 7px;
+      bottom: 7px;
+      width: 2px;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+    .q-nav.done { color: var(--ink-3); }
+    .q-nav.done.selected { color: var(--ink-1); }
+    .q-num {
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-3);
+      flex-shrink: 0;
+      width: 24px;
+    }
+    .q-nav.selected .q-num { color: var(--accent); }
+    .q-short {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .q-frac {
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-3);
+      flex-shrink: 0;
+    }
+    .q-frac.done { color: var(--ink-2); }
+    /* Right Pure-White Stage: Typography + Hairlines only */
+    .stage {
+      flex: 1;
+      min-width: 0;
+      overflow-y: auto;
+      padding: 32px clamp(24px, 5vw, 78px) 28px;
+    }
+    .stage-inner {
+      max-width: 830px;
+      margin: 0 auto;
+    }
+
+    /* 1. Question Header */
+    .q-header {
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .q-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--ink-3);
+      margin-bottom: 8px;
+    }
+    .q-meta .num-label {
+      color: var(--accent);
+      font-weight: 600;
+      margin-right: 8px;
+    }
+    .q-title {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--ink-1);
+      letter-spacing: -0.2px;
+    }
+
+    /* 2. Minimal Teleprompter Strip (No heavy box, just 2px left hairline + clean text) */
+    .prompter {
+      margin-top: 20px;
+      padding: 12px 0 12px 16px;
+      border-left: 2px solid var(--accent);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .prompter-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .prompter-text {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.6;
+      color: var(--ink-1);
+    }
+
+    .prompter-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .text-act {
+      font-size: 14px;
+      color: var(--ink-2);
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+    }
+    .text-act:hover {
+      border-color: var(--line-strong);
+      color: var(--ink-1);
+      background: var(--bg-hover);
+    }
+
+    /* 3. Interview Guide Checklist (Core Wireframe List, NO nested boxes) */
+    .checklist-section {
+      margin-top: 26px;
+    }
+    .section-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+      color: var(--ink-3);
+    }
+    .section-bar strong {
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 15px 4px;
+      border-bottom: 1px solid var(--line);
+      transition: background 0.12s;
+    }
+    .check-row:hover { background: #fbfcfd; }
+    .checkbox {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      border-radius: 4px;
+      border: 1.5px solid var(--line-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: var(--bg);
+      transition: border-color 0.15s;
+    }
+    .checkbox:hover { border-color: var(--ink-2); }
+    .checkbox.checked {
+      border-color: var(--ink-1);
+      background: var(--ink-1);
+      color: #fff;
+    }
+    .check-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .check-title-line {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .check-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink-1);
+      line-height: 1.6;
+    }
+    .check-row.checked .check-title {
+      color: var(--ink-3);
+    }
+    .auto-tag {
+      font-size: 13px;
+      color: var(--ink-3);
+      flex-shrink: 0;
+    }
+    .answer-line {
+      margin-top: 6px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-left: 10px;
+      border-left: 1.5px solid var(--line-strong);
+    }
+    .answer-text {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-2);
+      line-height: 1.6;
+    }
+    .cross-src {
+      font-size: 13px;
+      color: var(--ink-3);
+      margin-right: 6px;
+      border-bottom: 1px dashed var(--line-strong);
+      padding-bottom: 1px;
+    }
+    .cc-link {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-3);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 2px 6px;
+      flex-shrink: 0;
+    }
+    .cc-link:hover {
+      border-color: var(--ink-2);
+      color: var(--ink-1);
+    }
+
+    /* Slide-out CC Transcript Drawer */
+    .drawer {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(360px, 100%);
+      background: var(--bg);
+      border-left: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      z-index: 30;
+      transform: translateX(100%);
+      transition: transform 0.2s ease;
+    }
+    .drawer:not(.open) { visibility: hidden; }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 16px;
+    }
+    .turn-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+    .turn-item.hl {
+      color: var(--ink-1);
+      padding-left: 10px;
+      border-left: 2px solid var(--ink-2);
+    }
+    .turn-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--ink-3);
+      margin-bottom: 4px;
+    }
+
+    /* Bottom Feishu Wireframe Toolbar */
+    .bottom-bar {
+      flex-shrink: 0;
+      height: 52px;
+      background: var(--bg);
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      z-index: 25;
+    }
+    .ctrl-wire {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink-1);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ctrl-wire:hover { background: var(--bg-hover); border-color: var(--line-strong); }
+    .ctrl-end {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid #f3c4c0;
+      background: var(--bg);
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ctrl-end:hover { background: #fef2f2; border-color: var(--danger); }
+    body { font-variant-numeric: tabular-nums; }
+    button:focus-visible, input:focus-visible, [tabindex="-1"]:focus-visible { outline: 2px solid var(--ink-2); outline-offset: 2px; }
+    .app { height: 100dvh; }
+    .meeting { position: relative; }
+    .meeting-info { position: absolute; z-index: 2; top: calc(100% + 10px); left: 0; width: 245px; padding: 18px; background: white; border: 1px solid var(--line); border-radius: 6px; }
+    .meeting-info dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; margin: 0; }
+    .meeting-info dt { color: var(--ink-3); }
+    .meeting-info dd { margin: 0; }
+    .outline-head strong, .section-bar strong { font-size: 16px; color: var(--ink-1); }
+    .q-header { border: 0; padding: 0; }
+    .q-nav { border-radius: 0; padding-block: 10px; }
+    .q-short { white-space: normal; }
+    .prompter { display: block; margin-top: 26px; padding-block: 2px; border-color: #bfcde0; }
+    .prompt-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .text-act { border: 0; padding: 4px 6px; text-decoration: underline; text-decoration-color: silver; text-underline-offset: 4px; }
+    .guide-label { display: inline-flex; align-items: flex-start; gap: 12px; cursor: pointer; min-height: 26px; }
+    input.checkbox { appearance: none; margin: 3px 0 0; border: 1px solid #858585; cursor: pointer; }
+    input.checkbox:checked { background: var(--ink-2); border-color: var(--ink-2); }
+    input.checkbox:checked::after { content: ""; width: 8px; height: 4px; border: solid white; border-width: 0 0 1.5px 1.5px; transform: translateY(-1px) rotate(-45deg); }
+    .check-row.checked .check-title { color: var(--ink-2); }
+    .answer-line { display: block; margin: 5px 0 0 30px; border: 0; padding: 0; }
+    .cc-link { margin-left: 5px; min-height: 24px; color: var(--ink-2); border: 0; text-decoration: underline; text-underline-offset: 3px; font-size: 13px; }
+    .participant { margin: 16px 0; }
+    .participant div { aspect-ratio: 16/9; display: grid; place-items: center; border: 1px solid var(--line); color: var(--ink-3); margin-bottom: 6px; }
+    @media (forced-colors: active) { input.checkbox { appearance: auto; } input.checkbox::after { display: none; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } }
+    @media (max-width: 760px) {
+      .outline { width: 220px; }
+      .topbar,.bottom-bar { height: auto; padding: 8px 12px; flex-wrap: wrap; gap: 8px; }
+      .stage { padding: 24px 20px; }
+    }
+    @media (max-width: 600px) {
+      html, body { overflow: auto; }
+      .app { height: auto; min-height: 100dvh; }
+      .top-right { margin-left: 0; width: 100%; flex-wrap: wrap; }
+      .body-split { display: block; overflow: visible; }
+      .outline { width: 100%; border: 0; border-bottom: 1px solid var(--line); }
+      .outline-list { max-height: 126px; }
+      .drawer { position: fixed; }
+      .meeting-info { left: auto; right: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" width="22" height="22" fill="none" aria-hidden="true">
+          <path fill="currentColor" d="M25.46 10.467a5.509 5.509 0 0 1 3.909 1.617l-1.62-1.62-7.847-7.844a5.533 5.533 0 0 0-9.445 3.911v3.934l15.002.002Z"/>
+          <path fill="currentColor" d="M10.463 6.534a5.518 5.518 0 0 1 1.617-3.91l-1.62 1.62-7.84 7.843a5.534 5.534 0 0 0 3.911 9.445h3.934l-.002-14.998ZM21.528 25.465a5.507 5.507 0 0 1-1.618 3.91l1.62-1.62 7.847-7.847a5.534 5.534 0 0 0-3.913-9.445H21.53l-.002 15.002Z"/>
+          <path fill="currentColor" d="M6.529 21.532a5.507 5.507 0 0 1-3.908-1.618l1.62 1.62 7.845 7.847a5.533 5.533 0 0 0 9.445-3.914v-3.935H6.529Z"/>
+
+        </svg>
+        Mizzen
+      </div>
+      <span class="v-rule"></span>
+      <div class="meeting"><button class="meeting-title" id="meeting-title" aria-expanded="false" aria-controls="meeting-info" onclick="meetingInfo(this.getAttribute('aria-expanded') !== 'true')">
+        线上专家深访 · 王女士
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+
+        <div class="meeting-info" id="meeting-info" hidden><dl><dt>访谈主题</dt><dd>扫地机器人使用体验</dd><dt>受访者</dt><dd>王女士</dd><dt>会议形式</dt><dd>线上一对一深访</dd><dt>预计时长</dt><dd>30 分钟</dd></dl></div>
+      </div>
+      <div class="top-right">
+        <span class="timer"><i class="live-dot"></i><span id="clock">14:22</span></span>
+        <button class="wire-btn" id="btn-sim" onclick="simulate()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          模拟推进对话
+        </button>
+        <button class="wire-btn" id="btn-cc" aria-expanded="false" aria-controls="cc-drawer" onclick="openPanel('cc',this)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="14" x="3" y="5" rx="2"/><path d="M7 15h4M15 15h2M7 11h2M13 11h4"/></svg>
+          逐字稿
+        </button>
+      </div>
+    </header>
+
+    <div class="body-split">
+      <aside class="outline" id="outline" aria-label="访谈大纲"></aside>
+      <main class="stage" id="stage"></main>
+    <aside class="drawer" id="cc-drawer" inert aria-labelledby="drawer-title">
+      <div class="drawer-head">
+        <strong id="drawer-title">实时逐字稿</strong>
+        <button class="wire-btn" id="drawer-close" onclick="closePanel()">关闭</button>
+      </div>
+      <div class="drawer-body" id="drawer-body"></div>
+    </aside>
+
+    </div>
+    <footer class="bottom-bar">
+      <button class="ctrl-wire" id="btn-video" aria-expanded="false" aria-controls="cc-drawer" onclick="openPanel('video',this)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M12 5v14"/></svg>双人视频
+      </button>
+      <button class="ctrl-wire" id="btn-mic" onclick="toggleMic()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+        <span id="mic-label">麦克风已开</span>
+      </button>
+      <button class="ctrl-wire" id="btn-cam" onclick="toggleCam()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/><line x1="2" y1="2" x2="22" y2="22" id="cam-slash"/></svg>
+        <span id="cam-label">摄像头已关</span>
+      </button>
+      <span class="v-rule"></span>
+      <button class="ctrl-end">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        结束访谈
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    const SECTIONS = [
+      { id: 's1', name: '日常使用场景', time: '06:10 / 8m', over: false },
+      { id: 's2', name: '核心痛点与干预', time: '08:12 / 12m', over: false },
+      { id: 's3', name: '竞品与预算取舍', time: '00:00 / 10m', over: false }
+    ];
+
+    const QUESTIONS = [
+      {
+        id: 'q1', num: 'Q01', sectionId: 's1', short: '日常清洁触发场景',
+        title: '平时家里怎么安排地面清洁？什么场景下会想起启动机器人？',
+        guides: [
+          { id: 'g11', text: '家庭成员清洁分工与启动频率', prompts: ["平时是谁负责开机器？","上周家里开了几次机器人？"], checked: true, auto: true, answer: '平时由王女士负责，通常在晚饭后启动。', turnId: 't1', crossFrom: null },
+          { id: 'g12', text: '高频触发启动的具体生活事件', prompts: ["最近是什么事让你想起开机器？","哪些时候你会临时加扫一次？"], checked: true, auto: true, answer: '孩子吃饼干掉渣、猫掉毛时，她会开机器清扫。', turnId: 't1', crossFrom: null }
+        ]
+      },
+      {
+        id: 'q2', num: 'Q02', sectionId: 's2', short: '最近一次启动经过',
+        title: '回想最近一次启动机器人的经过，从按下启动到收尾发生了什么？',
+        guides: [
+          { id: 'g21', text: '开机前必须做的地面准备动作（收线 / 捡玩具）', prompts: ["上次开扫前，你先收拾了哪些东西？","什么东西留在地上会影响启动？"], checked: true, auto: true, answer: '昨天先捡起地上的积木，她觉得准备比清扫更费劲。', turnId: 't2', crossFrom: null },
+          { id: 'g22', text: '准备动作的具体耗时与一周发生频率', prompts: ["上次收线、捡积木花了多久？一周有几次需要这样？","如果算上整理地面的时间，一周大概要多花多久？"], checked: false, auto: false, answer: null, turnId: null, crossFrom: null },
+          { id: 'g23', text: '与购买前「免维护」预期的心理落差', prompts: ["买机器时，你原本以为哪些事可以不用自己做？","现在最出乎你意料的是哪一步？"], checked: false, auto: false, answer: null, turnId: null, crossFrom: null }
+        ]
+      },
+      {
+        id: 'q3', num: 'Q03', sectionId: 's2', short: '中途卡困与人工接手',
+        title: '哪一次清洁需要你中途接手？补救花了多少时间？',
+        guides: [
+          { id: 'g31', text: '最常发生卡困的家具区域或障碍物类型', prompts: ["最近一次卡住是在家里哪个位置？","什么样的障碍最容易让它停下来？"], checked: true, auto: true, answer: '餐桌椅脚区域经常卡住停机，需要人过去挪椅子扶正。', turnId: 't2', crossFrom: 'Q02 提及' },
+          { id: 'g32', text: '被打断时正在做的事与情绪成本', prompts: ["它上次卡住时，你手头正在做什么？","当时被叫去处理，你是什么感受？"], checked: false, auto: false, answer: null, turnId: null, crossFrom: null },
+          { id: 'g33', text: '恢复清扫后的额外补救耗时', prompts: ["让它恢复清扫花了你多久？","挪好椅子以后，还需要做什么？"], checked: false, auto: false, answer: null, turnId: null, crossFrom: null }
+        ]
+      },
+      {
+        id: 'q4', num: 'Q04', sectionId: 's2', short: '清洁验收标准',
+        title: '扫完之后，你怎么判断这次到底扫干净了没有？',
+        guides: [
+          { id: 'g41', text: '重点复查的卫生死角（沙发底 / 边角 / 地毯）', prompts: ["扫完后你通常先看哪里？","上次检查时，哪个角落还留着脏东西？"], checked: false, auto: false, answer: null, turnId: null, crossFrom: null },
+          { id: 'g42', text: '发现残留后的手动补拖门槛', prompts: ["哪些残留会让你再拖一次？","上次决定自己补拖时看到了什么？"], checked: false, auto: false, answer: null, turnId: null, crossFrom: null }
+        ]
+      },
+      {
+        id: 'q5', num: 'Q05', sectionId: 's3', short: '复购预算与核心取舍',
+        title: '如果现在重新选购，最愿意为哪项能力多付预算？愿意妥协什么？',
+        guides: [
+          { id: 'g51', text: '第一顺位能力排序（避障 vs 吸力 vs 静音）', prompts: ["重新选购时，哪项能力会排在第一位？","避障、吸力和静音，你会先比较哪一项？"], checked: false, auto: false, answer: null, turnId: null, crossFrom: null },
+          { id: 'g52', text: '可接受的具体溢价金额上限', prompts: ["如果能免去收拾地面这一步，你愿意多花多少钱？","差价超过多少你会放弃？"], checked: false, auto: false, answer: null, turnId: null, crossFrom: null },
+          { id: 'g53', text: '明确愿意妥协的参数或功能', prompts: ["为了最看重的功能，你愿意放弃什么？","同样预算下，哪项配置可以低一点？"], checked: false, auto: false, answer: null, turnId: null, crossFrom: null }
+        ]
+      },
+      {
+        id: 'q6', num: 'Q06', sectionId: 's3', short: '竞品对比与劝退点',
+        title: '对比过哪些竞品？最后没选它们的核心原因是什么？',
+        guides: [
+          { id: 'g61', text: '实际了解或试用过的竞品型号', prompts: ["当时还试用过哪款机器？","你把哪些型号放在一起比较过？"], checked: false, auto: false, answer: null, turnId: null, crossFrom: null },
+          { id: 'g62', text: '导致放弃购买的关键信息源与劝退点', prompts: ["哪条信息让你决定放弃另一款？","你是在哪里了解这个问题的？"], checked: false, auto: false, answer: null, turnId: null, crossFrom: null }
+        ]
+      }
+    ];
+
+    const TRANSCRIPT = [
+      { id: 't1', who: '王女士', time: '05:40', text: '平时都是我负责，晚饭后孩子在地毯吃饼干、猫掉一地毛就会开一次。开扫前我得先把充电线收上桌。' },
+      { id: 't2', who: '王女士', time: '11:15', text: '昨天先把地上积木全捡起来，准备工作比扫地还费劲，扫到一半还卡在餐椅脚边，得我过去挪椅子。' }
+    ];
+
+    const state = {
+      selectedQ: 'q2',
+      prompts: new Map(),
+      panel: null,
+      returnId: null,
+      focusTurnId: null,
+      micOn: true,
+      camOn: false,
+      simulated: false
+    };
+
+    function doneCount(q) {
+      return q.guides.filter(g => g.checked).length;
+    }
+
+    const byId = id => document.getElementById(id);
+
+    function selectQ(id) {
+      state.selectedQ = id;
+      render();
+      byId('nav-' + id).focus({preventScroll: true});
+      byId('stage').scrollTop = 0;
+    }
+
+    function toggleGuide(qid, gid) {
+      const guide = QUESTIONS.find(q => q.id === qid).guides.find(g => g.id === gid);
+      guide.checked = !guide.checked;
+      guide.auto = false;
+      render();
+      byId(gid).focus({preventScroll: true});
+    }
+
+    function promptState() {
+      if (!state.prompts.has(state.selectedQ)) state.prompts.set(state.selectedQ, {index: 0, skipped: false});
+      return state.prompts.get(state.selectedQ);
+    }
+
+    function skipPrompt() {
+      promptState().skipped = true;
+      renderStage();
+      byId('prompt-resume').focus();
+    }
+
+    function nextPrompt() {
+      const prefs = promptState();
+      prefs.index++;
+      prefs.skipped = false;
+      renderStage();
+      byId('prompt-next').focus();
+    }
+
+    function meetingInfo(open) {
+      byId('meeting-info').hidden = !open;
+      byId('meeting-title').setAttribute('aria-expanded', open);
+    }
+
+    function closePanel() {
+      state.panel = null;
+      renderDrawer();
+      (byId(state.returnId) || byId('btn-cc')).focus();
+    }
+
+    function openPanel(panel, trigger, turnId = null) {
+      if (state.panel === panel && !turnId) return closePanel();
+      meetingInfo(false);
+      state.panel = panel;
+      state.focusTurnId = turnId;
+      state.returnId = trigger.id;
+      renderDrawer();
+      const target = byId(turnId) || byId('drawer-close');
+      target.focus();
+      if (turnId) target.scrollIntoView?.({block: 'nearest'});
+    }
+
+    document.addEventListener('click', event => {
+      if (!event.target.closest('.meeting')) meetingInfo(false);
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      if (!byId('meeting-info').hidden) {
+        meetingInfo(false);
+        byId('meeting-title').focus();
+      } else if (state.panel) closePanel();
+    });
+
+    function toggleMic() {
+      state.micOn = !state.micOn;
+      document.getElementById('mic-label').textContent = state.micOn ? '麦克风已开' : '麦克风已关';
+    }
+
+    function toggleCam() {
+      state.camOn = !state.camOn;
+      if (state.panel === 'video') renderDrawer();
+      document.getElementById('cam-label').textContent = state.camOn ? '摄像头已开' : '摄像头已关';
+      document.getElementById('cam-slash').style.display = state.camOn ? 'none' : 'block';
+    }
+
+    // Background AI auto-check: checks matching guide items across Q02 & Q03 & Q05 without stealing focus
+    function simulate() {
+      if (state.simulated) return;
+      state.simulated = true;
+      TRANSCRIPT.push({
+        id: 't3', who: '王女士', time: '15:10',
+        text: '每次大概得花五六分钟收地面，一周至少四五次。上次卡住时我正好在哄孩子睡觉，吵得不行只好出去挪椅子；下次换机器肯定优先选避障和低噪音。'
+      });
+      const q2 = QUESTIONS.find(x => x.id === 'q2');
+      q2.guides[1].checked = true;
+      q2.guides[1].auto = true;
+      q2.guides[1].answer = '每次整理地面约 5–6 分钟，每周发生 4–5 次。';
+      q2.guides[1].turnId = 't3';
+
+      const q3 = QUESTIONS.find(x => x.id === 'q3');
+      q3.guides[1].checked = true;
+      q3.guides[1].auto = true;
+      q3.guides[1].answer = '机器卡住时，她只好中断哄睡去挪椅子。';
+      q3.guides[1].turnId = 't3';
+      q3.guides[1].crossFrom = 'Q02 提及';
+
+      const q5 = QUESTIONS.find(x => x.id === 'q5');
+      q5.guides[0].checked = true;
+      q5.guides[0].auto = true;
+      q5.guides[0].answer = '下次换机时，她会优先考虑避障和低噪音。';
+      q5.guides[0].turnId = 't3';
+      q5.guides[0].crossFrom = 'Q02 提及';
+
+      SECTIONS[1].time = '12:40 / 12m';
+      SECTIONS[1].over = true;
+      document.getElementById('clock').textContent = '18:50';
+      const btn = document.getElementById('btn-sim');
+      btn.textContent = '对话已推进';
+      btn.disabled = true;
+      render();
+      renderDrawer();
+    }
+
+    function renderOutline() {
+      const completedQs = QUESTIONS.filter(q => doneCount(q) === q.guides.length).length;
+      const scrollTop = document.querySelector('.outline-list')?.scrollTop || 0;
+      document.getElementById('outline').innerHTML = `
+        <div class="outline-head">
+          <strong>访谈大纲</strong>
+          <span>已完成 ${completedQs} / ${QUESTIONS.length}</span>
+        </div>
+        <div class="outline-list">
+          ${SECTIONS.map(sec => `
+            <div class="sec-head">
+              <span>${sec.name}</span>
+              <span class="sec-time" ${sec.over ? 'title="本节已超时"' : ''}><span class="${sec.over ? 'over' : ''}">${sec.time.split(' / ')[0]}</span> / ${sec.time.split(' / ')[1]}</span>
+            </div>
+            ${QUESTIONS.filter(q => q.sectionId === sec.id).map(q => {
+              const d = doneCount(q), total = q.guides.length, isDone = d === total;
+              return `
+                <button class="q-nav ${q.id === state.selectedQ ? 'selected' : ''} ${isDone ? 'done' : ''}" id="nav-${q.id}" aria-current="${q.id === state.selectedQ}" onclick="selectQ('${q.id}')">
+                  <span class="q-num">${q.num}</span>
+                  <span class="q-short">${q.short}</span>
+                  <span class="q-frac ${isDone ? 'done' : ''}">${isDone ? '已完成' : d + '/' + total}</span>
+                </button>
+              `;
+            }).join('')}
+          `).join('')}
+        </div>
+      `;
+      document.querySelector('.outline-list').scrollTop = scrollTop;
+    }
+
+    function renderStage() {
+      const q = QUESTIONS.find(x => x.id === state.selectedQ) || QUESTIONS[1];
+      const sec = SECTIONS.find(s => s.id === q.sectionId);
+      const d = doneCount(q), total = q.guides.length;
+      const prefs = promptState();
+      const pending = q.guides.filter(g => !g.checked);
+      const options = [...pending.map(g => g.prompts[0]), ...pending.map(g => g.prompts[1])];
+      const prompt = options.length ? options[prefs.index % options.length] : null;
+
+      document.getElementById('stage').innerHTML = `
+        <div class="stage-inner">
+          <div class="q-header">
+            <div class="q-meta">
+              <span><span class="num-label">${q.num}</span>${sec.name}</span>
+
+            </div>
+            <h1 class="q-title">${q.title}</h1>
+          </div>
+
+          ${prompt ? `
+            <section class="prompter" aria-label="此刻可追问">
+              <div class="prompt-head">
+                <span class="prompter-label">${prefs.skipped ? '已跳过追问' : '此刻可追问'}</span>
+                <div class="prompter-actions">
+                  ${prefs.skipped ? '<button id="prompt-resume" class="text-act" onclick="nextPrompt()">查看下一句</button>' :
+                    '<button class="text-act" onclick="skipPrompt()">跳过</button><button class="text-act" id="prompt-next" onclick="nextPrompt()">换一句</button>'}
+                </div>
+              </div>
+              ${prefs.skipped ? '' : `<p class="prompter-text">${prompt}</p>`}
+            </section>` : ''}
+          <section class="checklist-section">
+            <div class="section-bar">
+              <strong>访谈指引</strong>
+              <span>${d === total ? '本题已完成 · ' : ''}已覆盖 ${d} / ${total} 条</span>
+            </div>
+            ${q.guides.map(g => `
+              <div class="check-row ${g.checked ? 'checked' : ''}">
+                <div class="check-body">
+                  <div class="check-title-line">
+                    <label class="guide-label"><input class="checkbox" type="checkbox" id="${g.id}" ${g.checked ? 'checked' : ''} onchange="toggleGuide('${q.id}','${g.id}')"><span class="check-title">${g.text}</span></label>
+                    ${g.checked ? `<span class="auto-tag">${g.auto ? 'AI 已覆盖' : '手动勾选'}</span>` : ''}
+                  </div>
+                  ${g.answer ? `
+                    <div class="answer-line">
+                      <span class="answer-text">${g.crossFrom ? `<span class="cross-src">${g.crossFrom}</span>` : ''}${g.answer}</span>
+                      <button class="cc-link" id="cc-${g.id}" aria-label="定位 ${TRANSCRIPT.find(t => t.id === g.turnId).time} 的原话" onclick="openPanel('cc', this, '${g.turnId}')">CC ${TRANSCRIPT.find(t => t.id === g.turnId).time}</button>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderDrawer() {
+      const el = document.getElementById('cc-drawer');
+      el.classList.toggle('open', !!state.panel);
+      el.inert = !state.panel;
+      byId('btn-cc').setAttribute('aria-expanded', state.panel === 'cc');
+      byId('btn-video').setAttribute('aria-expanded', state.panel === 'video');
+      if (!state.panel) return;
+      byId('drawer-title').textContent = state.panel === 'cc' ? '实时逐字稿' : '双人视频';
+      if (state.panel === 'video') {
+        byId('drawer-body').innerHTML = [['主持人（我）', state.camOn ? '模拟画面' : '摄像头已关'], ['王女士 · 受访者', '模拟画面']].map(([name, status]) =>
+          `<figure class="participant"><div>${status}</div><figcaption>${name}</figcaption></figure>`).join('');
+        return;
+      }
+      byId('drawer-body').innerHTML = TRANSCRIPT.map(t => `
+        <div id="${t.id}" tabindex="-1" class="turn-item ${state.focusTurnId === t.id ? 'hl' : ''}">
+          <div class="turn-meta"><strong>${t.who}${state.focusTurnId === t.id ? ' · 定位原话' : ''}</strong><span>${t.time}</span></div>
+          <div>${t.text}</div>
+        </div>
+      `).join('');
+    }
+
+    function render() {
+      renderOutline();
+      renderStage();
+    }
+
+    const params = new URLSearchParams(location.search);
+    if (params.get('sim') === '1') simulate();
+    else render();
+    renderDrawer();
+  </script>
+</body>
+</html>
